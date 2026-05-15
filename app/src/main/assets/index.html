@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raksha Kavach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+          --gold:#FFD600; --gold-dark:#C8A800; --gold-dim:rgba(255,214,0,0.15);
+          --bg:#080808; --bg2:#111111; --bg3:#1a1a1a; --bg4:#222222;
+          --text:#f0f0f0; --text2:#aaa; --text3:#666;
+          --green:#00E676; --red:#FF1744; --blue:#448AFF; --orange:#FF9100;
+          --radius:18px; --radius-sm:14px;
+
+          /* BIGGER base font + spacing for clarity */
+          --fs-base: 16px;
+          --fs-sm: 14px;
+          --fs-xs: 13px;
+          --fs-icon: 28px;       /* nav icons */
+          --fs-task-icon: 32px;  /* task button icons */
+          --fs-activity-icon: 24px;
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;font-size:var(--fs-base);}
+
+        /* ── SCREENS ── */
+        #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:var(--bg);}
+        #appScreen{display:none;padding-bottom:88px;}
+
+        /* ── LOGIN ── */
+        .login-wrap{width:100%;max-width:400px;}
+        .login-logo{text-align:center;margin-bottom:40px;}
+        .logo-icon{width:90px;height:90px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:46px;margin:0 auto 18px;box-shadow:0 8px 32px rgba(255,214,0,0.3);}
+        .login-logo h1{font-family:'Rajdhani',sans-serif;font-size:34px;font-weight:700;color:var(--gold);letter-spacing:2px;}
+        .login-logo p{color:var(--text2);font-size:14px;margin-top:4px;letter-spacing:1px;text-transform:uppercase;}
+        .login-card{background:var(--bg2);border:1px solid #2a2a2a;border-radius:24px;padding:32px 28px;}
+        .field-group{margin-bottom:20px;}
+        .field-group label{display:block;font-size:13px;font-weight:600;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:9px;}
+        .field-group input{width:100%;padding:16px 18px;background:var(--bg3);border:1px solid #2a2a2a;border-radius:var(--radius-sm);color:var(--text);font-size:16px;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s;}
+        .field-group input:focus{border-color:var(--gold);}
+        .login-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:var(--radius-sm);color:#000;font-size:18px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:2px;cursor:pointer;margin-top:8px;transition:transform 0.1s;}
+        .login-btn:active{transform:scale(0.98);}
+        .login-error{color:var(--red);font-size:14px;text-align:center;margin-top:12px;min-height:20px;}
+
+
+        /* ── HEADER ── */
+        .header{background:linear-gradient(135deg,#1a1500,#0d0d00);border-bottom:1px solid #2a2200;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+        .header-title{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;color:var(--gold);letter-spacing:2px;display:flex;align-items:center;gap:8px;}
+        .header-title span{font-size:26px;}
+        .header-right{display:flex;align-items:center;gap:12px;}
+        .notif-btn{position:relative;width:42px;height:42px;background:var(--bg3);border:none;border-radius:12px;color:var(--text2);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+        .notif-badge{position:absolute;top:6px;right:6px;width:9px;height:9px;background:var(--red);border-radius:50%;border:2px solid var(--bg3);}
+        .avatar-sm{width:42px;height:42px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;}
+
+        /* ── TABS ── */
+        .tab-page{display:none;padding:18px;}
+        .tab-page.active{display:block;}
+
+        /* ── CARDS ── */
+        .card{background:var(--bg2);border:1px solid #1e1e1e;border-radius:var(--radius);padding:20px;margin-bottom:16px;}
+        .section-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--text2);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;}
+        .card-title{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:1px;margin-bottom:16px;}
+
+        /* ── HOME STATS ── */
+        .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+        .stat-box{background:var(--bg3);border-radius:var(--radius-sm);padding:18px 16px;border:1px solid #2a2a2a;}
+        .stat-box .val{font-family:'Rajdhani',sans-serif;font-size:34px;font-weight:700;color:var(--gold);line-height:1;}
+        .stat-box .lbl{font-size:13px;color:var(--text2);margin-top:5px;font-weight:500;}
+        .status-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:700;}
+        .status-badge.safe{background:rgba(0,230,118,0.12);color:var(--green);border:1px solid rgba(0,230,118,0.25);}
+        .pulse-dot{width:9px;height:9px;border-radius:50%;background:var(--green);animation:pulse 1.5s infinite;}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+        .activity-item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid #1e1e1e;cursor:pointer;}
+        .activity-item:last-child{border-bottom:none;padding-bottom:0;}
+        .activity-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:var(--fs-activity-icon);flex-shrink:0;}
+        .activity-text{flex:1;}
+        .activity-text .atitle{font-size:15px;font-weight:600;}
+        .activity-text .atime{font-size:13px;color:var(--text2);margin-top:3px;}
+
+        /* ── TASKS ── */
+        .task-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+        .task-btn{background:var(--bg3);border:2px solid #2a2a2a;color:var(--text);border-radius:16px;padding:20px 10px;font-size:15px;font-family:'Inter',sans-serif;cursor:pointer;transition:all 0.2s;display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:500;}
+        .task-btn span:first-child{font-size:var(--fs-task-icon);line-height:1;}
+        .task-btn.active{border-color:var(--gold);background:var(--gold-dim);color:var(--gold);font-weight:700;}
+
+        /* ── PPE ── */
+        #ppeContainer{max-height:200px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bg4) transparent;}
+        .ppe-item{background:var(--bg3);border-radius:14px;padding:15px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;font-size:16px;border:1.5px solid transparent;transition:border-color 0.2s;font-weight:500;}
+        .ppe-item.checked{border-color:rgba(0,230,118,0.4);}
+        .ppe-item input[type=checkbox]{width:24px;height:24px;accent-color:var(--green);cursor:pointer;flex-shrink:0;}
+        .check-btn{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#000;border:none;padding:17px;border-radius:var(--radius-sm);font-size:16px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1.5px;cursor:pointer;margin-top:14px;transition:transform 0.1s;}
+        .check-btn:active{transform:scale(0.98);}
+        .progress-container{width:100%;height:10px;background:var(--bg4);border-radius:20px;overflow:hidden;margin-top:16px;}
+        .progress{width:0%;height:100%;background:linear-gradient(90deg,var(--green),#00BFA5);border-radius:20px;transition:width 0.5s ease;}
+        .result{margin-top:14px;text-align:center;font-size:17px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1px;padding:14px;border-radius:12px;display:none;}
+        .result.safe-result{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2);display:block;}
+        .result.fail-result{background:rgba(255,23,68,0.1);color:var(--red);border:1px solid rgba(255,23,68,0.2);display:block;}
+
+        /* ── QUIZ ── */
+        .quiz-card-inner{display:flex;align-items:center;gap:16px;}
+        .quiz-icon-big{width:60px;height:60px;background:linear-gradient(135deg,#7B1FA2,#4A148C);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;}
+        .quiz-info{flex:1;}
+        .quiz-info h3{font-size:17px;font-weight:700;margin-bottom:5px;}
+        .quiz-info p{font-size:13px;color:var(--text2);}
+        .quiz-start-btn{padding:13px 22px;background:linear-gradient(135deg,#7B1FA2,#4A148C);border:none;border-radius:12px;color:white;font-size:15px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;}
+
+        /* ── PROFILE ── */
+        .profile-hero{text-align:center;padding:10px 0 20px;}
+        .profile-avatar-wrap{position:relative;display:inline-block;margin-bottom:16px;}
+        .profile-avatar{width:100px;height:100px;border-radius:26px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:0 8px 24px rgba(255,214,0,0.25);}
+        .profile-edit-btn{position:absolute;bottom:-4px;right:-4px;width:32px;height:32px;background:var(--bg3);border:2px solid var(--bg2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;}
+        .profile-name{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;margin-bottom:5px;}
+        .profile-role{color:var(--gold);font-size:14px;font-weight:600;letter-spacing:1px;text-transform:uppercase;}
+        .profile-id{color:var(--text2);font-size:13px;margin-top:5px;}
+        .profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:#1e1e1e;border-radius:16px;overflow:hidden;margin-bottom:16px;}
+        .pstat{background:var(--bg2);text-align:center;padding:16px 8px;}
+        .pstat .pval{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--gold);}
+        .pstat .plbl{font-size:11px;color:var(--text2);margin-top:3px;font-weight:500;}
+        .info-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #1e1e1e;cursor:pointer;transition:background 0.15s;}
+        .info-row:last-child{border-bottom:none;}
+        .info-icon{width:42px;height:42px;background:var(--bg3);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+        .info-content{flex:1;}
+        .info-content .ilbl{font-size:12px;color:var(--text2);letter-spacing:0.5px;text-transform:uppercase;font-weight:600;}
+        .info-content .ival{font-size:15px;margin-top:3px;font-weight:500;}
+        .info-action{color:var(--text3);font-size:20px;}
+        .cert-row{display:flex;gap:10px;flex-wrap:wrap;}
+        .cert-badge{padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;background:rgba(255,214,0,0.1);color:var(--gold);border:1px solid rgba(255,214,0,0.25);}
+
+        /* ── LOGS ── */
+        .log-filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:none;}
+        .filter-chip{flex-shrink:0;padding:9px 16px;border-radius:20px;border:1px solid #2a2a2a;background:var(--bg3);color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+        .filter-chip.active{background:var(--gold-dim);border-color:var(--gold);color:var(--gold);font-weight:700;}
+        .log-summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+        .log-sum-box{background:var(--bg3);border-radius:14px;padding:14px;text-align:center;border:1px solid #1e1e1e;}
+        .log-sum-box .lsval{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;}
+        .log-sum-box .lslbl{font-size:12px;color:var(--text2);margin-top:3px;font-weight:500;}
+        .log-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid #181818;}
+        .log-item:last-child{border-bottom:none;}
+        .log-dot-col{display:flex;flex-direction:column;align-items:center;padding-top:4px;}
+        .log-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+        .log-line{width:2px;flex:1;background:#1e1e1e;margin-top:5px;min-height:20px;}
+        .log-body{flex:1;}
+        .log-title{font-size:15px;font-weight:600;margin-bottom:5px;}
+        .log-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+        .log-meta{display:flex;align-items:center;gap:10px;margin-top:8px;}
+        .log-time{font-size:12px;color:var(--text3);}
+        .log-tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;letter-spacing:0.5px;}
+        .tag-safe{background:rgba(0,230,118,0.12);color:var(--green);}
+        .tag-warn{background:rgba(255,145,0,0.12);color:var(--orange);}
+        .tag-alert{background:rgba(255,23,68,0.12);color:var(--red);}
+        .tag-info{background:rgba(68,138,255,0.12);color:var(--blue);}
+
+        /* ── SETTINGS ── */
+        .settings-profile-mini{display:flex;align-items:center;gap:16px;padding:4px 0 22px;}
+        .spm-avatar{width:60px;height:60px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:30px;}
+        .spm-info .spm-name{font-size:18px;font-weight:700;margin-bottom:3px;}
+        .spm-info .spm-email{font-size:13px;color:var(--text2);}
+        .settings-group{margin-bottom:22px;}
+        .settings-group-title{font-size:12px;font-weight:700;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;padding:0 4px;}
+        .settings-item{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--bg2);border-bottom:1px solid #181818;cursor:pointer;transition:background 0.15s;}
+        .settings-item:first-of-type{border-radius:16px 16px 0 0;}
+        .settings-item:last-of-type{border-radius:0 0 16px 16px;border-bottom:none;}
+        .settings-item:only-child{border-radius:16px;border-bottom:none;}
+        .settings-item:hover{background:var(--bg3);}
+        .si-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+        .si-text{flex:1;}
+        .si-text .si-title{font-size:15px;font-weight:600;}
+        .si-text .si-sub{font-size:13px;color:var(--text2);margin-top:3px;}
+        .si-right{color:var(--text3);font-size:20px;}
+        .toggle-switch{position:relative;width:50px;height:28px;flex-shrink:0;}
+        .toggle-switch input{opacity:0;width:0;height:0;position:absolute;}
+        .toggle-slider{position:absolute;inset:0;background:var(--bg4);border-radius:14px;cursor:pointer;transition:background 0.2s;}
+        .toggle-slider:before{content:'';position:absolute;width:22px;height:22px;left:3px;top:3px;background:white;border-radius:50%;transition:transform 0.2s;}
+        .toggle-switch input:checked+.toggle-slider{background:var(--gold);}
+        .toggle-switch input:checked+.toggle-slider:before{transform:translateX(22px);}
+        .logout-btn{width:100%;padding:16px;background:rgba(255,23,68,0.08);border:1px solid rgba(255,23,68,0.2);border-radius:16px;color:var(--red);font-size:16px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;margin-top:8px;transition:background 0.2s;}
+        .logout-btn:hover{background:rgba(255,23,68,0.15);}
+        .version-text{text-align:center;color:var(--text3);font-size:13px;margin-top:14px;padding-bottom:8px;}
+
+        /* ── BOTTOM NAV ── */
+        .bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:rgba(10,10,10,0.97);backdrop-filter:blur(20px);border-top:1px solid #222;display:flex;justify-content:space-around;padding:12px 0 18px;z-index:100;}
+        .nav-item{text-align:center;color:var(--text3);cursor:pointer;font-size:12px;font-weight:600;flex:1;transition:color 0.2s;display:flex;flex-direction:column;align-items:center;gap:5px;}
+        .nav-item.active{color:var(--gold);}
+        .nav-icon{font-size:var(--fs-icon);line-height:1;}
+        .nav-indicator{width:4px;height:4px;border-radius:2px;background:transparent;transition:background 0.2s,width 0.2s;}
+        .nav-item.active .nav-indicator{background:var(--gold);width:18px;}
+
+        /* ── MODALS ── */
+        .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:500;display:none;align-items:flex-end;justify-content:center;}
+        .modal-overlay.open{display:flex;}
+        .modal-sheet{background:var(--bg2);border-radius:28px 28px 0 0;padding:28px 24px 44px;width:100%;max-width:500px;border-top:1px solid #2a2a2a;animation:slideUp 0.3s ease;max-height:92vh;overflow-y:auto;}
+        @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+        .modal-handle{width:40px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 24px;}
+        .modal-title{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;margin-bottom:7px;}
+        .modal-sub{font-size:14px;color:var(--text2);margin-bottom:22px;}
+        .modal-field{margin-bottom:18px;}
+        .modal-field label{display:block;font-size:12px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;font-weight:700;}
+        .modal-field input,.modal-field select,.modal-field textarea{width:100%;padding:15px 16px;background:var(--bg3);border:1px solid #2a2a2a;border-radius:14px;color:var(--text);font-size:15px;font-family:'Inter',sans-serif;outline:none;transition:border-color 0.2s;}
+        .modal-field input:focus,.modal-field select:focus,.modal-field textarea:focus{border-color:var(--gold);}
+        .modal-field select option{background:#1a1a1a;}
+        .modal-field textarea{resize:vertical;min-height:90px;}
+        .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;}
+        .btn-cancel{padding:16px;background:var(--bg3);border:1px solid #2a2a2a;border-radius:14px;color:var(--text2);font-size:15px;font-weight:600;cursor:pointer;}
+        .btn-save{padding:16px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:14px;color:#000;font-size:15px;font-weight:700;font-family:'Rajdhani',sans-serif;letter-spacing:1px;cursor:pointer;}
+        .btn-danger{padding:16px;background:rgba(255,23,68,0.1);border:1px solid rgba(255,23,68,0.3);border-radius:14px;color:var(--red);font-size:15px;font-weight:700;font-family:'Rajdhani',sans-serif;cursor:pointer;}
+        .btn-full{grid-column:1/-1;}
+
+        /* Notification panel */
+        .notif-item{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid #1e1e1e;cursor:pointer;}
+        .notif-item:last-child{border-bottom:none;}
+        .notif-dot{width:12px;height:12px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+        .notif-body{flex:1;}
+        .notif-title{font-size:15px;font-weight:600;margin-bottom:4px;}
+        .notif-desc{font-size:13px;color:var(--text2);}
+        .notif-time{font-size:12px;color:var(--text3);margin-top:5px;}
+        .notif-unread .notif-title{color:white;}
+        .mark-all-btn{font-size:14px;color:var(--gold);background:none;border:none;cursor:pointer;font-family:'Inter',sans-serif;font-weight:700;padding:4px 0;}
+
+        /* Quiz modal */
+        .quiz-q{font-size:17px;font-weight:600;margin-bottom:22px;line-height:1.5;}
+        .quiz-opts{display:flex;flex-direction:column;gap:12px;}
+        .quiz-opt{padding:15px 18px;background:var(--bg3);border:2px solid #2a2a2a;border-radius:14px;font-size:15px;cursor:pointer;text-align:left;color:var(--text);font-family:'Inter',sans-serif;font-weight:500;transition:all 0.2s;}
+        .quiz-opt:hover{border-color:var(--gold);}
+        .quiz-opt.correct{background:rgba(0,230,118,0.1);border-color:var(--green);color:var(--green);}
+        .quiz-opt.wrong{background:rgba(255,23,68,0.1);border-color:var(--red);color:var(--red);}
+        .quiz-score{text-align:center;padding:20px 0;}
+        .quiz-score .qs-val{font-family:'Rajdhani',sans-serif;font-size:60px;font-weight:700;color:var(--gold);}
+        .quiz-score .qs-lbl{font-size:15px;color:var(--text2);margin-top:5px;}
+        .quiz-progress-bar{height:7px;background:var(--bg4);border-radius:4px;margin-bottom:22px;overflow:hidden;}
+        .quiz-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-dark));border-radius:4px;transition:width 0.3s;}
+
+        /* Export modal */
+        .export-opt{display:flex;align-items:center;gap:16px;padding:18px;background:var(--bg3);border-radius:16px;margin-bottom:12px;cursor:pointer;border:2px solid #2a2a2a;transition:border-color 0.2s;}
+        .export-opt:hover{border-color:var(--gold);}
+        .export-opt-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+        .export-opt-text .eot{font-size:16px;font-weight:700;}
+        .export-opt-text .eod{font-size:13px;color:var(--text2);margin-top:3px;}
+
+        /* Security modal */
+        .security-level-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+        .sec-level-btn{padding:14px 8px;background:var(--bg3);border:2px solid #2a2a2a;border-radius:14px;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;text-align:center;transition:all 0.2s;}
+        .sec-level-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim);}
+
+        /* Language modal */
+        .lang-opt{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:var(--bg3);border-radius:14px;margin-bottom:10px;cursor:pointer;border:2px solid transparent;transition:border-color 0.2s;}
+        .lang-opt.active{border-color:var(--gold);}
+        .lang-opt-left{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:500;}
+        .lang-check{color:var(--gold);font-size:18px;font-weight:700;}
+
+        /* Toast */
+        .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(20px);background:#1e1e1e;color:white;padding:13px 24px;border-radius:22px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:all 0.3s;z-index:9999;white-space:nowrap;border:1px solid #333;box-shadow:0 4px 20px rgba(0,0,0,0.5);}
+        .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    </style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen">
+    <div class="login-wrap">
+        <div class="login-logo">
+            <div class="logo-icon">🛡️</div>
+            <h1>RAKSHA KAVACH</h1>
+            <p>Industrial Safety Monitoring</p>
+        </div>
+        <div class="login-card">
+            <div class="field-group">
+                <label>Username</label>
+                <input type="text" id="username" placeholder="Enter username" autocomplete="off">
+            </div>
+            <div class="field-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')loginUser()">
+            </div>
+            <button class="login-btn" onclick="loginUser()">LOGIN →</button>
+            <p class="login-error" id="loginError"></p>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════ APP ══════════ -->
+<div id="appScreen">
+    <div class="header">
+        <div class="header-title"><span>🛡️</span> RAKSHA KAVACH</div>
+        <div class="header-right">
+            <button class="notif-btn" onclick="openModal('notifModal')" title="Notifications">
+                🔔<span class="notif-badge" id="notifBadge"></span>
+            </button>
+            <div class="avatar-sm" id="headerAvatar" onclick="openTab('profile')" title="Profile">👷</div>
+        </div>
+    </div>
+
+    <!-- ─── HOME ─── -->
+    <div id="tab-home" class="tab-page active">
+        <div class="stat-row">
+            <div class="stat-box"><div class="val" id="stat-workers">24</div><div class="lbl">Workers Active</div></div>
+            <div class="stat-box"><div class="val" style="color:var(--green)" id="stat-incidents">0</div><div class="lbl">Incidents Today</div></div>
+            <div class="stat-box"><div class="val" id="stat-compliance">98%</div><div class="lbl">PPE Compliance</div></div>
+            <div class="stat-box"><div class="val" style="color:var(--blue)">4</div><div class="lbl">Zones Active</div></div>
+        </div>
+        <div class="card">
+            <div class="section-title">Site Status</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+                <span class="status-badge safe"><span class="pulse-dot"></span> ALL SYSTEMS SAFE</span>
+                <span style="font-size:13px;color:var(--text2);" id="lastUpdated">Updated just now</span>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">SELECT TASK</div>
+            <div class="task-grid">
+                <button class="task-btn active" onclick="selectTask(this,'welding')"><span>🔥</span><span>Welding</span></button>
+                <button class="task-btn" onclick="selectTask(this,'height')"><span>🏗️</span><span>Height Work</span></button>
+                <button class="task-btn" onclick="selectTask(this,'electrical')"><span>⚡</span><span>Electrical</span></button>
+                <button class="task-btn" onclick="selectTask(this,'chemical')"><span>☣️</span><span>Chemical</span></button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title">PPE CHECKLIST</div>
+            <div id="ppeContainer"></div>
+            <button class="check-btn" onclick="checkSafety()">START SAFETY CHECK</button>
+            <div class="progress-container"><div class="progress" id="progressBar"></div></div>
+            <div class="result" id="resultText"></div>
+        </div>
+        <div class="card">
+            <div class="quiz-card-inner">
+                <div class="quiz-icon-big">🧠</div>
+                <div class="quiz-info"><h3>Safety Quiz</h3><p>Test your knowledge · 5 questions</p></div>
+                <button class="quiz-start-btn" onclick="startQuiz()">START</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="section-title">Recent Activity</div>
+            <div class="activity-item" onclick="openTab('logs')">
+                <div class="activity-icon" style="background:rgba(0,230,118,0.12);">✅</div>
+                <div class="activity-text"><div class="atitle">Welding Zone Cleared</div><div class="atime">Today, 08:42 AM</div></div>
+                <span class="log-tag tag-safe">SAFE</span>
+            </div>
+            <div class="activity-item" onclick="openTab('logs')">
+                <div class="activity-icon" style="background:rgba(255,145,0,0.12);">⚠️</div>
+                <div class="activity-text"><div class="atitle">Helmet Missing — Zone B</div><div class="atime">Today, 07:15 AM</div></div>
+                <span class="log-tag tag-warn">WARN</span>
+            </div>
+            <div class="activity-item" onclick="openTab('logs')">
+                <div class="activity-icon" style="background:rgba(68,138,255,0.12);">📡</div>
+                <div class="activity-text"><div class="atitle">System Sync Complete</div><div class="atime">Yesterday, 11:00 PM</div></div>
+                <span class="log-tag tag-info">INFO</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── PROFILE ─── -->
+    <div id="tab-profile" class="tab-page">
+        <div class="card">
+            <div class="profile-hero">
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar" id="profileEmoji">👷</div>
+                    <div class="profile-edit-btn" onclick="openModal('editProfileModal')" title="Edit Profile">✏️</div>
+                </div>
+                <div class="profile-name" id="displayName">Rajesh Kumar</div>
+                <div class="profile-role" id="displayRole">Senior Safety Inspector</div>
+                <div class="profile-id" id="displayId">ID: RK-2045 · Bangalore Plant</div>
+            </div>
+        </div>
+        <div class="profile-stats">
+            <div class="pstat"><div class="pval" id="statChecks">142</div><div class="plbl">Checks Done</div></div>
+            <div class="pstat"><div class="pval">98%</div><div class="plbl">Safe Rate</div></div>
+            <div class="pstat"><div class="pval">3.2y</div><div class="plbl">Experience</div></div>
+        </div>
+        <div class="card">
+            <div class="section-title">Personal Info</div>
+            <div class="info-row" onclick="openModal('editProfileModal')">
+                <div class="info-icon">📛</div><div class="info-content"><div class="ilbl">Full Name</div><div class="ival" id="infoName">Rajesh Kumar</div></div><div class="info-action">›</div>
+            </div>
+            <div class="info-row" onclick="openModal('editProfileModal')">
+                <div class="info-icon">📞</div><div class="info-content"><div class="ilbl">Contact</div><div class="ival" id="infoPhone">+91 98765 43210</div></div><div class="info-action">›</div>
+            </div>
+            <div class="info-row" onclick="openModal('editProfileModal')">
+                <div class="info-icon">📧</div><div class="info-content"><div class="ilbl">Email</div><div class="ival" id="infoEmail">rajesh@rakshakavach.in</div></div><div class="info-action">›</div>
+            </div>
+            <div class="info-row" onclick="openModal('editProfileModal')">
+                <div class="info-icon">🏭</div><div class="info-content"><div class="ilbl">Department</div><div class="ival" id="infoDept">Industrial Safety</div></div><div class="info-action">›</div>
+            </div>
+            <div class="info-row" onclick="openModal('editProfileModal')">
+                <div class="info-icon">📍</div><div class="info-content"><div class="ilbl">Location</div><div class="ival" id="infoLocation">Bangalore Plant, Block C</div></div><div class="info-action">›</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="section-title">Certifications</div>
+            <div class="cert-row">
+                <span class="cert-badge">🏅 OSHA Certified</span>
+                <span class="cert-badge">🔥 Fire Safety</span>
+                <span class="cert-badge">⚡ Electrical Safety</span>
+                <span class="cert-badge">🧪 Hazmat</span>
+            </div>
+        </div>
+        <div class="card" style="cursor:pointer;" onclick="openModal('reportModal')">
+            <div style="display:flex;align-items:center;gap:16px;">
+                <div style="width:50px;height:50px;background:rgba(68,138,255,0.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;">📊</div>
+                <div style="flex:1;"><div style="font-size:16px;font-weight:700;">My Safety Report</div><div style="font-size:13px;color:var(--text2);margin-top:3px;">View or report an incident</div></div>
+                <div style="color:var(--text3);font-size:22px;">›</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── LOGS ─── -->
+    <div id="tab-logs" class="tab-page">
+        <div class="log-summary-row">
+            <div class="log-sum-box"><div class="lsval" id="logCountSafe" style="color:var(--green)">38</div><div class="lslbl">Safe</div></div>
+            <div class="log-sum-box"><div class="lsval" id="logCountWarn" style="color:var(--orange)">5</div><div class="lslbl">Warnings</div></div>
+            <div class="log-sum-box"><div class="lsval" id="logCountAlert" style="color:var(--red)">2</div><div class="lslbl">Alerts</div></div>
+        </div>
+        <div class="log-filter-row">
+            <div class="filter-chip active" onclick="filterLogs('all',this)">All</div>
+            <div class="filter-chip" onclick="filterLogs('safe',this)">✅ Safe</div>
+            <div class="filter-chip" onclick="filterLogs('warn',this)">⚠️ Warning</div>
+            <div class="filter-chip" onclick="filterLogs('alert',this)">🚨 Alert</div>
+            <div class="filter-chip" onclick="filterLogs('info',this)">ℹ️ Info</div>
+        </div>
+        <div class="card" style="padding:8px 16px;"><div id="logsContainer"></div></div>
+    </div>
+
+    <!-- ─── SETTINGS ─── -->
+    <div id="tab-settings" class="tab-page">
+        <div class="settings-profile-mini">
+            <div class="spm-avatar" id="settingsAvatar">👷</div>
+            <div class="spm-info">
+                <div class="spm-name" id="settingsName">Rajesh Kumar</div>
+                <div class="spm-email" id="settingsEmail">rajesh@rakshakavach.in</div>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-group-title">Appearance</div>
+            <div class="settings-item" onclick="openModal('langModal')">
+                <div class="si-icon" style="background:#001a0d;">🌐</div>
+                <div class="si-text"><div class="si-title">Language</div><div class="si-sub" id="currentLang">English (India)</div></div>
+                <div class="si-right">›</div>
+            </div>
+            <div class="settings-item">
+                <div class="si-icon" style="background:#1a1a00;">🌙</div>
+                <div class="si-text"><div class="si-title">Dark Mode</div><div class="si-sub">Always on for safety environments</div></div>
+                <label class="toggle-switch"><input type="checkbox" checked disabled><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-group-title">Notifications</div>
+            <div class="settings-item">
+                <div class="si-icon" style="background:#1a0d00;">🔔</div>
+                <div class="si-text"><div class="si-title">Safety Alerts</div><div class="si-sub">Critical incidents and warnings</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="togAlerts" checked onchange="handleToggle('togAlerts','Safety alerts','enabled','disabled')"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-item">
+                <div class="si-icon" style="background:#00001a;">📳</div>
+                <div class="si-text"><div class="si-title">Vibration</div><div class="si-sub">Haptic feedback on alerts</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="togVibration" checked onchange="handleToggle('togVibration','Vibration','on','off')"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-item">
+                <div class="si-icon" style="background:#1a001a;">📊</div>
+                <div class="si-text"><div class="si-title">Daily Report</div><div class="si-sub">Summary at end of shift</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="togDaily" onchange="handleToggle('togDaily','Daily report','enabled','disabled')"><span class="toggle-slider"></span></label>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-group-title">Safety & Data</div>
+            <div class="settings-item" onclick="openModal('securityModal')">
+                <div class="si-icon" style="background:#001a1a;">🔐</div>
+                <div class="si-text"><div class="si-title">Security Level</div><div class="si-sub" id="securityLevelText">High — Biometric + PIN</div></div>
+                <div class="si-right">›</div>
+            </div>
+            <div class="settings-item">
+                <div class="si-icon" style="background:#0d001a;">🔄</div>
+                <div class="si-text"><div class="si-title">Auto Sync</div><div class="si-sub">Every 15 minutes</div></div>
+                <label class="toggle-switch"><input type="checkbox" id="togSync" checked onchange="handleToggle('togSync','Auto sync','on','off')"><span class="toggle-slider"></span></label>
+            </div>
+            <div class="settings-item" onclick="openModal('exportModal')">
+                <div class="si-icon" style="background:#1a0000;">📤</div>
+                <div class="si-text"><div class="si-title">Export Logs</div><div class="si-sub">Download as CSV or PDF</div></div>
+                <div class="si-right">›</div>
+            </div>
+        </div>
+
+        <div class="settings-group">
+            <div class="settings-group-title">About</div>
+            <div class="settings-item" onclick="openModal('aboutModal')">
+                <div class="si-icon" style="background:#0a0a0a;">ℹ️</div>
+                <div class="si-text"><div class="si-title">App Version</div><div class="si-sub">Raksha Kavach v2.1.0</div></div>
+                <div class="si-right">›</div>
+            </div>
+            <div class="settings-item" onclick="openModal('privacyModal')">
+                <div class="si-icon" style="background:#0a0a0a;">📄</div>
+                <div class="si-text"><div class="si-title">Privacy Policy</div><div class="si-sub">Terms and conditions</div></div>
+                <div class="si-right">›</div>
+            </div>
+        </div>
+
+        <button class="logout-btn" onclick="confirmLogout()">🚪 LOGOUT</button>
+        <div class="version-text">Raksha Kavach © 2025 · All Rights Reserved</div>
+    </div>
+
+    <!-- ─── BOTTOM NAV ─── -->
+    <div class="bottom-nav">
+        <div class="nav-item active" id="nav-home" onclick="openTab('home')"><div class="nav-icon">🏠</div><span>Home</span><div class="nav-indicator"></div></div>
+        <div class="nav-item" id="nav-profile" onclick="openTab('profile')"><div class="nav-icon">👤</div><span>Profile</span><div class="nav-indicator"></div></div>
+        <div class="nav-item" id="nav-logs" onclick="openTab('logs')"><div class="nav-icon">📋</div><span>Logs</span><div class="nav-indicator"></div></div>
+        <div class="nav-item" id="nav-settings" onclick="openTab('settings')"><div class="nav-icon">⚙️</div><span>Settings</span><div class="nav-indicator"></div></div>
+    </div>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+<!-- Edit Profile -->
+<div class="modal-overlay" id="editProfileModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Edit Profile</div>
+        <div class="modal-sub">Update your personal information</div>
+        <div class="modal-field"><label>Full Name</label><input type="text" id="editName"></div>
+        <div class="modal-field"><label>Role / Designation</label><input type="text" id="editRole"></div>
+        <div class="modal-field"><label>Employee ID</label><input type="text" id="editId"></div>
+        <div class="modal-field"><label>Phone Number</label><input type="tel" id="editPhone"></div>
+        <div class="modal-field"><label>Email</label><input type="email" id="editEmail"></div>
+        <div class="modal-field"><label>Department</label>
+            <select id="editDept">
+                <option>Industrial Safety</option><option>Fire Safety</option>
+                <option>Chemical Safety</option><option>Electrical Safety</option><option>Operations</option>
+            </select>
+        </div>
+        <div class="modal-field"><label>Plant / Location</label><input type="text" id="editLocation"></div>
+        <div class="modal-field"><label>Avatar</label>
+            <select id="editAvatar">
+                <option value="👷">👷 Worker</option><option value="🧑‍🔧">🧑‍🔧 Technician</option>
+                <option value="👩‍🔬">👩‍🔬 Scientist</option><option value="🦺">🦺 Safety Vest</option>
+                <option value="🛡️">🛡️ Shield</option>
+            </select>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal('editProfileModal')">Cancel</button>
+            <button class="btn-save" onclick="saveProfile()">SAVE →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Notifications -->
+<div class="modal-overlay" id="notifModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div class="modal-title" style="margin:0;">Notifications</div>
+            <button class="mark-all-btn" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div id="notifList"></div>
+        <div class="modal-actions"><button class="btn-cancel btn-full" onclick="closeModal('notifModal')">Close</button></div>
+    </div>
+</div>
+
+<!-- Quiz -->
+<div class="modal-overlay" id="quizModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div class="modal-title" style="margin:0;">🧠 Safety Quiz</div>
+            <span id="quizCounter" style="font-size:14px;color:var(--text2);font-weight:600;">1 / 5</span>
+        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+        <div class="quiz-q" id="quizQuestion">Loading...</div>
+        <div class="quiz-opts" id="quizOpts"></div>
+        <div id="quizScore" class="quiz-score" style="display:none;">
+            <div class="qs-val" id="quizScoreVal">0/5</div>
+            <div class="qs-lbl">Your Score</div>
+            <div style="margin-top:16px;font-size:15px;color:var(--text2);" id="quizScoreMsg"></div>
+        </div>
+        <div class="modal-actions" style="margin-top:20px;">
+            <button class="btn-cancel" onclick="closeModal('quizModal')">Exit</button>
+            <button class="btn-save" id="quizNextBtn" onclick="nextQuestion()" style="display:none;">NEXT →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Incident Report -->
+<div class="modal-overlay" id="reportModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Report Incident</div>
+        <div class="modal-sub">Submit a safety incident report</div>
+        <div class="modal-field"><label>Incident Type</label>
+            <select id="reportType">
+                <option>PPE Non-Compliance</option><option>Equipment Failure</option>
+                <option>Near Miss</option><option>Injury/Accident</option>
+                <option>Chemical Spill</option><option>Fire Hazard</option>
+            </select>
+        </div>
+        <div class="modal-field"><label>Zone / Location</label>
+            <select id="reportZone">
+                <option>Zone A — Welding</option><option>Zone B — Height Work</option>
+                <option>Zone C — Electrical</option><option>Zone D — Chemical</option>
+            </select>
+        </div>
+        <div class="modal-field"><label>Severity</label>
+            <select id="reportSeverity"><option>Low</option><option>Medium</option><option>High</option><option>Critical</option></select>
+        </div>
+        <div class="modal-field"><label>Description</label>
+            <textarea id="reportDesc" placeholder="Describe the incident in detail..."></textarea>
+        </div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal('reportModal')">Cancel</button>
+            <button class="btn-save" onclick="submitReport()">SUBMIT →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Export -->
+<div class="modal-overlay" id="exportModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Export Logs</div>
+        <div class="modal-sub">Choose your export format</div>
+        <div class="export-opt" onclick="doExport('CSV')">
+            <div class="export-opt-icon" style="background:rgba(0,230,118,0.1);">📊</div>
+            <div class="export-opt-text"><div class="eot">Export as CSV</div><div class="eod">Opens in Excel</div></div>
+        </div>
+        <div class="export-opt" onclick="doExport('PDF')">
+            <div class="export-opt-icon" style="background:rgba(255,23,68,0.1);">📄</div>
+            <div class="export-opt-text"><div class="eot">Export as PDF</div><div class="eod">Printable safety report</div></div>
+        </div>
+        <div class="export-opt" onclick="doExport('JSON')">
+            <div class="export-opt-icon" style="background:rgba(68,138,255,0.1);">🗃️</div>
+            <div class="export-opt-text"><div class="eot">Export as JSON</div><div class="eod">Raw data for developers</div></div>
+        </div>
+        <div class="modal-actions"><button class="btn-cancel btn-full" onclick="closeModal('exportModal')">Cancel</button></div>
+    </div>
+</div>
+
+<!-- Security -->
+<div class="modal-overlay" id="securityModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Security Level</div>
+        <div class="modal-sub">Choose your authentication method</div>
+        <div class="security-level-row">
+            <button class="sec-level-btn" onclick="setSecLevel(this,'Basic')">🔓<br>Basic<br><span style="font-weight:400;font-size:11px;">PIN only</span></button>
+            <button class="sec-level-btn" onclick="setSecLevel(this,'Medium')">🔒<br>Medium<br><span style="font-weight:400;font-size:11px;">PIN + OTP</span></button>
+            <button class="sec-level-btn active" onclick="setSecLevel(this,'High')">🔐<br>High<br><span style="font-weight:400;font-size:11px;">Biometric</span></button>
+        </div>
+        <div class="modal-field"><label>Change PIN</label><input type="password" id="newPin" placeholder="Enter new 4-digit PIN" maxlength="4"></div>
+        <div class="modal-field"><label>Confirm PIN</label><input type="password" id="confirmPin" placeholder="Re-enter PIN" maxlength="4"></div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal('securityModal')">Cancel</button>
+            <button class="btn-save" onclick="saveSecuritySettings()">SAVE →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Language -->
+<div class="modal-overlay" id="langModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Language</div>
+        <div class="modal-sub">Select your preferred language</div>
+        <div id="langList"></div>
+        <div class="modal-actions"><button class="btn-cancel btn-full" onclick="closeModal('langModal')">Done</button></div>
+    </div>
+</div>
+
+<!-- About -->
+<div class="modal-overlay" id="aboutModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div style="text-align:center;padding:10px 0 24px;">
+            <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 18px;">🛡️</div>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;color:var(--gold);">RAKSHA KAVACH</div>
+            <div style="font-size:14px;color:var(--text2);margin-top:7px;">Industrial Safety Monitoring System</div>
+            <div style="font-size:13px;color:var(--text3);margin-top:5px;">Version 2.1.0 · Build 2025.05</div>
+        </div>
+        <div style="background:var(--bg3);border-radius:16px;padding:18px;font-size:14px;color:var(--text2);line-height:2;">
+            ✅ Real-time PPE monitoring<br>
+            ✅ Incident logging & reporting<br>
+            ✅ Safety quiz & training<br>
+            ✅ Multi-zone site management<br>
+            ✅ Cloud sync & data export
+        </div>
+        <div class="modal-actions"><button class="btn-cancel btn-full" onclick="closeModal('aboutModal')">Close</button></div>
+    </div>
+</div>
+
+<!-- Privacy -->
+<div class="modal-overlay" id="privacyModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Privacy Policy</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.9;margin-bottom:20px;max-height:50vh;overflow-y:auto;">
+            <b style="color:var(--text);">Data Collection</b><br>
+            Raksha Kavach collects safety check logs, PPE compliance data, and incident reports strictly for workplace safety management purposes.<br><br>
+            <b style="color:var(--text);">Data Storage</b><br>
+            All data is encrypted and stored on secure servers. Personal information is never shared with third parties without explicit consent.<br><br>
+            <b style="color:var(--text);">Data Retention</b><br>
+            Safety logs are retained for 5 years as per industrial compliance requirements.<br><br>
+            <b style="color:var(--text);">Contact</b><br>
+            privacy@rakshakavach.in · Last updated: May 2025
+        </div>
+        <div class="modal-actions"><button class="btn-cancel btn-full" onclick="closeModal('privacyModal')">Close</button></div>
+    </div>
+</div>
+
+<!-- Logout Confirm -->
+<div class="modal-overlay" id="logoutModal">
+    <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-title">Logout?</div>
+        <div class="modal-sub">Are you sure you want to sign out of Raksha Kavach?</div>
+        <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal('logoutModal')">Stay</button>
+            <button class="btn-danger" onclick="doLogout()">LOGOUT</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const ppeData = {
+      welding:    ["🪖 Helmet","🧤 Gloves","🥽 Goggles","👢 Safety Boots"],
+      height:     ["🪖 Helmet","🦺 Harness","👢 Safety Boots"],
+      electrical: ["⚡ Rubber Gloves","👞 Insulated Shoes","🪖 Helmet"],
+      chemical:   ["😷 Respirator Mask","🧤 Chemical Gloves","🥽 Goggles"]
+    };
+
+    let logsData = [
+      {type:'safe', icon:'✅',title:'Welding Zone — Full PPE Check',    desc:'All 4 PPE items verified. Zone cleared for work.',          time:'Today, 09:14 AM'},
+      {type:'warn', icon:'⚠️',title:'Height Work — Harness Missing',    desc:'Worker 7 reported without harness. Supervisor notified.',   time:'Today, 08:50 AM'},
+      {type:'alert',icon:'🚨',title:'Chemical Spill — Zone D',          desc:'Minor spill detected near storage. Containment in progress.',time:'Today, 07:30 AM'},
+      {type:'info', icon:'ℹ️',title:'Shift Change Sync',                desc:'Day shift handover completed. 24 workers checked in.',      time:'Today, 07:00 AM'},
+      {type:'safe', icon:'✅',title:'Electrical Panel — Cleared',       desc:'All safety checks passed. Maintenance approved.',          time:'Yesterday, 05:45 PM'},
+      {type:'warn', icon:'⚠️',title:'Goggles Non-Compliance',           desc:'2 workers in welding zone without goggles.',               time:'Yesterday, 03:10 PM'},
+      {type:'alert',icon:'🚨',title:'Emergency Drill Initiated',        desc:'Monthly fire drill completed. 8 min evacuation time.',     time:'Yesterday, 11:00 AM'},
+      {type:'info', icon:'ℹ️',title:'System Update Applied',            desc:'Raksha Kavach updated to v2.1.0 successfully.',            time:'Yesterday, 09:00 AM'},
+      {type:'safe', icon:'✅',title:'Chemical Zone — All Clear',        desc:'PPE inspection passed. Storage properly sealed.',          time:'2 days ago'},
+      {type:'info', icon:'📡',title:'Network Sync Complete',            desc:'Cloud backup successful. 145 records synced.',             time:'2 days ago'},
+    ];
+
+    let notifications = [
+      {id:1, read:false, icon:'🚨', title:'Chemical Spill Alert', desc:'Zone D — containment in progress', time:'15 min ago', type:'alert'},
+      {id:2, read:false, icon:'⚠️', title:'PPE Missing — Zone B', desc:'Helmet not detected on worker 7', time:'45 min ago', type:'warn'},
+      {id:3, read:false, icon:'✅', title:'Shift Check Complete', desc:'All 24 workers checked in safely', time:'2 hrs ago', type:'safe'},
+      {id:4, read:true,  icon:'📡', title:'Sync Successful', desc:'145 records backed up to cloud', time:'Yesterday', type:'info'},
+      {id:5, read:true,  icon:'🏅', title:'Compliance Milestone', desc:'98% PPE compliance this week!', time:'2 days ago', type:'info'},
+    ];
+
+    const quizQuestions = [
+      {q:'What is the first thing to check before starting welding work?',
+       opts:['Check surroundings for flammables','Put on gloves first','Start the welder','Check your phone'],ans:0},
+      {q:'Which PPE is mandatory for height work above 2 meters?',
+       opts:['Goggles','Rubber Gloves','Safety Harness','Ear Muffs'],ans:2},
+      {q:'What should you do if you smell gas in the chemical zone?',
+       opts:['Ignore it','Light a match to check','Evacuate immediately & report','Open windows only'],ans:2},
+      {q:'How often should PPE be inspected?',
+       opts:['Once a year','Before every use','Once a month','Only after an accident'],ans:1},
+      {q:'What color means SAFE in industrial safety signals?',
+       opts:['Red','Yellow','Blue','Green'],ans:3},
+    ];
+
+    let currentTask = 'welding';
+    let currentFilter = 'all';
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let selectedSecLevel = 'High';
+    let selectedLang = 'English (India)';
+
+    const profile = {
+      name:'Rajesh Kumar', role:'Senior Safety Inspector', id:'RK-2045',
+      phone:'+91 98765 43210', email:'rajesh@rakshakavach.in',
+      dept:'Industrial Safety', location:'Bangalore Plant, Block C', avatar:'👷'
+    };
+
+    function loginUser() {
+      const u = document.getElementById('username').value.trim();
+      const p = document.getElementById('password').value.trim();
+      const err = document.getElementById('loginError');
+      if (u === 'admin' && p === '1234') {
+        const ls = document.getElementById('loginScreen');
+        ls.style.transition = 'opacity 0.3s';
+        ls.style.opacity = '0';
+        setTimeout(() => {
+          ls.remove();
+          document.getElementById('appScreen').style.display = 'block';
+        }, 300);
+        renderPPE();
+        renderLogs('all');
+        updateNotifBadge();
+        startClock();
+      } else {
+        err.textContent = '❌ Invalid username or password';
+        document.getElementById('password').value = '';
+        setTimeout(() => err.textContent = '', 3000);
+      }
+    }
+
+    function confirmLogout() { openModal('logoutModal'); }
+
+    function doLogout() {
+      closeModal('logoutModal');
+      const app = document.getElementById('appScreen');
+      app.style.display = 'none';
+      const ls = document.createElement('div');
+      ls.id = 'loginScreen';
+      ls.innerHTML = `
+        <div class="login-wrap">
+          <div class="login-logo">
+            <div class="logo-icon">🛡️</div>
+            <h1>RAKSHA KAVACH</h1>
+            <p>Industrial Safety Monitoring</p>
+          </div>
+          <div class="login-card">
+            <div class="field-group"><label>Username</label><input type="text" id="username" placeholder="Enter username" autocomplete="off"></div>
+            <div class="field-group"><label>Password</label><input type="password" id="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')loginUser()"></div>
+            <button class="login-btn" onclick="loginUser()">LOGIN →</button>
+            <p class="login-error" id="loginError"></p>
+          </div>
+        </div>`;
+      ls.style.cssText = 'display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:var(--bg);';
+      document.body.appendChild(ls);
+      openTab('home');
+      showToast('👋 Logged out successfully');
+    }
+
+    function openTab(name) {
+      document.querySelectorAll('.tab-page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'logs') { renderLogs(currentFilter); updateLogCounts(); }
+    }
+
+    function openModal(id) {
+      if (id === 'editProfileModal') prefillProfile();
+      if (id === 'notifModal') renderNotifications();
+      if (id === 'quizModal') { quizIndex=0; quizScore=0; renderQuizQuestion(); }
+      if (id === 'langModal') renderLangs();
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    document.querySelectorAll('.modal-overlay').forEach(ov => {
+      ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+    });
+
+    function renderPPE() {
+      const c = document.getElementById('ppeContainer');
+      c.innerHTML = '';
+      ppeData[currentTask].forEach(item => {
+        const d = document.createElement('div');
+        d.className = 'ppe-item';
+        d.innerHTML = `<span>${item}</span><input type="checkbox" class="ppeCheck" onchange="this.closest('.ppe-item').classList.toggle('checked',this.checked)">`;
+        c.appendChild(d);
+      });
+    }
+
+    function selectTask(btn, task) {
+      currentTask = task;
+      document.querySelectorAll('.task-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPPE();
+      document.getElementById('progressBar').style.width = '0%';
+      const r = document.getElementById('resultText');
+      r.className = 'result'; r.textContent = '';
+    }
+
+    function checkSafety() {
+      const checks = document.querySelectorAll('.ppeCheck');
+      let checked = 0;
+      checks.forEach(c => { if (c.checked) checked++; });
+      const pct = (checked / checks.length) * 100;
+      document.getElementById('progressBar').style.width = pct + '%';
+      const r = document.getElementById('resultText');
+      const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+      if (pct === 100) {
+        r.textContent = '✅ SAFE TO START WORK';
+        r.className = 'result safe-result';
+        logsData.unshift({type:'safe',icon:'✅',title:`Safety Check Passed — ${currentTask.charAt(0).toUpperCase()+currentTask.slice(1)}`,desc:`All ${checks.length} PPE items verified.`,time:`Today, ${now}`});
+        document.getElementById('statChecks').textContent = parseInt(document.getElementById('statChecks').textContent||0)+1;
+      } else {
+        r.textContent = `❌ PPE MISSING — ${checks.length - checked} item(s) unchecked`;
+        r.className = 'result fail-result';
+        logsData.unshift({type:'warn',icon:'⚠️',title:`Incomplete PPE — ${currentTask.charAt(0).toUpperCase()+currentTask.slice(1)}`,desc:`${checks.length-checked} item(s) missing.`,time:`Today, ${now}`});
+        notifications.unshift({id:Date.now(),read:false,icon:'⚠️',title:'PPE Check Failed',desc:`${checks.length-checked} item(s) missing in ${currentTask}`,time:'Just now',type:'warn'});
+        updateNotifBadge();
+      }
+    }
+
+    function updateLogCounts() {
+      document.getElementById('logCountSafe').textContent  = logsData.filter(l=>l.type==='safe').length;
+      document.getElementById('logCountWarn').textContent  = logsData.filter(l=>l.type==='warn').length;
+      document.getElementById('logCountAlert').textContent = logsData.filter(l=>l.type==='alert').length;
+    }
+
+    function renderLogs(filter) {
+      currentFilter = filter;
+      const c = document.getElementById('logsContainer');
+      const list = filter === 'all' ? logsData : logsData.filter(l => l.type === filter);
+      if (!list.length) {
+        c.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text2);font-size:15px;">No logs found for this filter</div>`;
+        return;
+      }
+      const dc = {safe:'#00E676',warn:'#FF9100',alert:'#FF1744',info:'#448AFF'};
+      c.innerHTML = list.map((l,i) => `
+        <div class="log-item">
+          <div class="log-dot-col">
+            <div class="log-dot" style="background:${dc[l.type]||'#555'}"></div>
+            ${i < list.length-1 ? '<div class="log-line"></div>' : ''}
+          </div>
+          <div class="log-body">
+            <div class="log-title">${l.icon} ${l.title}</div>
+            <div class="log-desc">${l.desc}</div>
+            <div class="log-meta">
+              <span class="log-time">${l.time}</span>
+              <span class="log-tag tag-${l.type}">${l.type.toUpperCase()}</span>
+            </div>
+          </div>
+        </div>`).join('');
+    }
+
+    function filterLogs(filter, el) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      renderLogs(filter);
+      updateLogCounts();
+    }
+
+    function prefillProfile() {
+      document.getElementById('editName').value     = profile.name;
+      document.getElementById('editRole').value     = profile.role;
+      document.getElementById('editId').value       = profile.id;
+      document.getElementById('editPhone').value    = profile.phone;
+      document.getElementById('editEmail').value    = profile.email;
+      document.getElementById('editDept').value     = profile.dept;
+      document.getElementById('editLocation').value = profile.location;
+      document.getElementById('editAvatar').value   = profile.avatar;
+    }
+
+    function saveProfile() {
+      profile.name     = document.getElementById('editName').value     || profile.name;
+      profile.role     = document.getElementById('editRole').value     || profile.role;
+      profile.id       = document.getElementById('editId').value       || profile.id;
+      profile.phone    = document.getElementById('editPhone').value    || profile.phone;
+      profile.email    = document.getElementById('editEmail').value    || profile.email;
+      profile.dept     = document.getElementById('editDept').value     || profile.dept;
+      profile.location = document.getElementById('editLocation').value || profile.location;
+      profile.avatar   = document.getElementById('editAvatar').value   || profile.avatar;
+
+      document.getElementById('displayName').textContent  = profile.name;
+      document.getElementById('displayRole').textContent  = profile.role;
+      document.getElementById('displayId').textContent    = `ID: ${profile.id} · ${profile.location}`;
+      document.getElementById('profileEmoji').textContent = profile.avatar;
+      document.getElementById('headerAvatar').textContent = profile.avatar;
+      document.getElementById('settingsAvatar').textContent = profile.avatar;
+      document.getElementById('infoName').textContent     = profile.name;
+      document.getElementById('infoPhone').textContent    = profile.phone;
+      document.getElementById('infoEmail').textContent    = profile.email;
+      document.getElementById('infoDept').textContent     = profile.dept;
+      document.getElementById('infoLocation').textContent = profile.location;
+      document.getElementById('settingsName').textContent = profile.name;
+      document.getElementById('settingsEmail').textContent= profile.email;
+
+      closeModal('editProfileModal');
+      showToast('✅ Profile updated successfully!');
+    }
+
+    function updateNotifBadge() {
+      const unread = notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notifBadge');
+      badge.style.display = unread > 0 ? 'block' : 'none';
+    }
+
+    function renderNotifications() {
+      const dc = {safe:'#00E676',warn:'#FF9100',alert:'#FF1744',info:'#448AFF'};
+      const c = document.getElementById('notifList');
+      if (!notifications.length) {
+        c.innerHTML = `<div style="text-align:center;padding:30px;color:var(--text2);">No notifications</div>`;
+        return;
+      }
+      c.innerHTML = notifications.map(n => `
+        <div class="notif-item ${!n.read?'notif-unread':''}" onclick="readNotif(${n.id})">
+          <div class="notif-dot" style="background:${dc[n.type]||'#555'};${n.read?'opacity:0.3':''}"></div>
+          <div class="notif-body">
+            <div class="notif-title">${n.icon} ${n.title}</div>
+            <div class="notif-desc">${n.desc}</div>
+            <div class="notif-time">${n.time}</div>
+          </div>
+        </div>`).join('');
+    }
+
+    function readNotif(id) {
+      const n = notifications.find(n => n.id === id);
+      if (n) n.read = true;
+      updateNotifBadge();
+      renderNotifications();
+    }
+
+    function markAllRead() {
+      notifications.forEach(n => n.read = true);
+      updateNotifBadge();
+      renderNotifications();
+      showToast('All notifications marked as read');
+    }
+
+    function startQuiz() { openModal('quizModal'); }
+
+    function renderQuizQuestion() {
+      const total = quizQuestions.length;
+      document.getElementById('quizScore').style.display = 'none';
+      document.getElementById('quizNextBtn').style.display = 'none';
+      document.getElementById('quizCounter').textContent = `${quizIndex+1} / ${total}`;
+      document.getElementById('quizProgressFill').style.width = ((quizIndex/total)*100)+'%';
+      document.getElementById('quizOpts').style.display = 'flex';
+      if (quizIndex >= total) { showQuizScore(); return; }
+      quizAnswered = false;
+      const q = quizQuestions[quizIndex];
+      document.getElementById('quizQuestion').textContent = q.q;
+      document.getElementById('quizOpts').innerHTML = q.opts.map((o,i) =>
+        `<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`
+      ).join('');
+    }
+
+    function answerQuiz(idx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = quizQuestions[quizIndex];
+      const btns = document.querySelectorAll('.quiz-opt');
+      btns[q.ans].classList.add('correct');
+      if (idx !== q.ans) btns[idx].classList.add('wrong');
+      else quizScore++;
+      document.getElementById('quizNextBtn').style.display = 'block';
+      document.getElementById('quizNextBtn').textContent = quizIndex < quizQuestions.length-1 ? 'NEXT →' : 'FINISH';
+    }
+
+    function nextQuestion() {
+      quizIndex++;
+      if (quizIndex >= quizQuestions.length) { showQuizScore(); return; }
+      renderQuizQuestion();
+    }
+
+    function showQuizScore() {
+      const total = quizQuestions.length;
+      document.getElementById('quizProgressFill').style.width = '100%';
+      document.getElementById('quizCounter').textContent = `${total} / ${total}`;
+      document.getElementById('quizOpts').style.display = 'none';
+      document.getElementById('quizQuestion').textContent = '';
+      document.getElementById('quizNextBtn').style.display = 'none';
+      document.getElementById('quizScoreVal').textContent = `${quizScore}/${total}`;
+      const msgs = ['Keep studying! Safety first! 📚','Good effort! Review the guidelines 📖','Nice work! Keep it up! 👍','Great job! You know safety well! 🌟','Perfect score! Safety champion! 🏆'];
+      document.getElementById('quizScoreMsg').textContent = msgs[quizScore] || msgs[0];
+      document.getElementById('quizScore').style.display = 'block';
+      const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+      logsData.unshift({type: quizScore>=4?'safe':'info', icon:'🧠', title:`Safety Quiz — ${quizScore}/${total}`, desc:`Quiz completed. Score: ${quizScore} out of ${total}.`, time:`Today, ${now}`});
+    }
+
+    function submitReport() {
+      const type  = document.getElementById('reportType').value;
+      const zone  = document.getElementById('reportZone').value;
+      const sev   = document.getElementById('reportSeverity').value;
+      const desc  = document.getElementById('reportDesc').value.trim();
+      if (!desc) { showToast('⚠️ Please add a description'); return; }
+      const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+      const t = sev === 'Critical' || sev === 'High' ? 'alert' : 'warn';
+      logsData.unshift({type:t, icon:t==='alert'?'🚨':'⚠️', title:`${type} — ${zone}`, desc:`Severity: ${sev}. ${desc}`, time:`Today, ${now}`});
+      notifications.unshift({id:Date.now(),read:false,icon:'🚨',title:`Incident Reported`,desc:`${type} in ${zone}`,time:'Just now',type:t});
+      updateNotifBadge();
+      document.getElementById('reportDesc').value = '';
+      closeModal('reportModal');
+      showToast('🚨 Incident report submitted!');
+    }
+
+    function handleToggle(id, label, onText, offText) {
+      const on = document.getElementById(id).checked;
+      showToast(`${label} ${on ? onText : offText}`);
+    }
+
+    function doExport(format) {
+      closeModal('exportModal');
+      setTimeout(() => showToast(`📥 Exporting logs as ${format}...`), 300);
+      setTimeout(() => showToast(`✅ ${format} export ready!`), 2000);
+    }
+
+    function setSecLevel(btn, level) {
+      document.querySelectorAll('.sec-level-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedSecLevel = level;
+    }
+
+    function saveSecuritySettings() {
+      const pin = document.getElementById('newPin').value;
+      const conf = document.getElementById('confirmPin').value;
+      if (pin && pin !== conf) { showToast('❌ PINs do not match'); return; }
+      const levels = {Basic:'Basic — PIN only', Medium:'Medium — PIN + OTP', High:'High — Biometric + PIN'};
+      document.getElementById('securityLevelText').textContent = levels[selectedSecLevel];
+      document.getElementById('newPin').value = '';
+      document.getElementById('confirmPin').value = '';
+      closeModal('securityModal');
+      showToast(`🔐 Security set to ${selectedSecLevel}`);
+    }
+
+    const languages = [
+      'English (India)','हिंदी (Hindi)','ಕನ್ನಡ (Kannada)',
+      'தமிழ் (Tamil)','తెలుగు (Telugu)','मराठी (Marathi)'
+    ];
+
+    function renderLangs() {
+      document.getElementById('langList').innerHTML = languages.map(l => `
+        <div class="lang-opt ${l===selectedLang?'active':''}" onclick="setLang('${l}')">
+          <div class="lang-opt-left"><span>${l}</span></div>
+          ${l===selectedLang?'<span class="lang-check">✓</span>':''}
+        </div>`).join('');
+    }
+
+    function setLang(lang) {
+      selectedLang = lang;
+      document.getElementById('currentLang').textContent = lang;
+      renderLangs();
+      showToast(`🌐 Language set to ${lang}`);
+    }
+
+    function startClock() {
+      setInterval(() => {
+        const el = document.getElementById('lastUpdated');
+        if (el) el.textContent = 'Updated just now';
+      }, 60000);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    window.onload = () => {
+      renderPPE();
+      renderLogs('all');
+      updateNotifBadge();
+      updateLogCounts();
+    };
+</script>
+</body>
+</html>
